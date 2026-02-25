@@ -1,0 +1,42 @@
+name: terraform-plan-dev
+
+on:
+  push:
+    branches: ["dev"]
+    paths:
+      - "infra/envs/dev/**"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/envs/dev
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform init
+        run: terraform init
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Terraform plan
+        env:
+          TF_VAR_location: ${{ vars.LOCATION }}
+          TF_VAR_resource_group_name: ${{ vars.RESOURCE_GROUP_NAME }}
+          TF_VAR_project_name: ${{ vars.PROJECT_NAME }}
+          TF_VAR_key_vault_name: ${{ vars.KEY_VAULT_NAME }}
+          TF_VAR_key_vault_rg: ${{ vars.KEY_VAULT_RG }}
+          TF_VAR_dbx_secret_scope_name: ${{ vars.DBX_SECRET_SCOPE_NAME }}
+          TF_VAR_eh_secret_name: ${{ vars.EH_SECRET_NAME }}
+          TF_VAR_storage_account_name: ${{ vars.STORAGE_ACCOUNT_NAME }}
+          TF_VAR_storage_account_rg: ${{ vars.STORAGE_ACCOUNT_RG }}
+          TF_VAR_data_container_name: ${{ vars.DATA_CONTAINER_NAME }}
+        run: terraform plan -no-color
